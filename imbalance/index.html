@@ -518,6 +518,29 @@ little later. The delay test above approximates that.</p>
   days (step 7).</p>
 </div>
 
+<h2>Step 7 · Next: repeat across many days</h2>
+<p>Everything above comes from a single session. Step 7 runs the same measurements over many days, so that patterns can be
+told apart from one-off events. The code is built for this: each step runs one day at a time and adds its results to
+shared tables.</p>
+<div class="table-wrap"><table>
+  <tr><th>#</th><th>Planned</th><th>Status</th></tr>
+  <tr><td>7.1</td><td>Download about 14:30–15:10 CT for each day, plus 08:30–14:30 to keep the session measurements from step 3.</td><td><span class="status todo">to do</span></td></tr>
+  <tr><td>7.2</td><td>Tag each day by type: month-end, quarter-end, quarterly options expiry, index rebalance, Fed/CPI days, half-days.</td><td><span class="status todo">to do</span></td></tr>
+  <tr><td>7.3</td><td>Run steps 0–6 over every day and build one table of measurements and outcomes, one row per day and contract.</td><td><span class="status todo">to do</span></td></tr>
+  <tr><td>7.4</td><td>Basic statistics first: how often the burst continues or reverses at each horizon, how burst size relates to the follow-through, and how the pre-release setting relates to the outcome.</td><td><span class="status todo">to do</span></td></tr>
+  <tr><td>7.5</td><td>Compare day types, e.g. index-rebalance days against normal days.</td><td><span class="status todo">to do</span></td></tr>
+  <tr><td>7.6</td><td>Simple models only at first (sign rules, regressions on 1–3 measures), tested only on days that come after the ones they were built on.</td><td><span class="status todo">to do</span></td></tr>
+  <tr><td>7.7</td><td>Re-test the step-5 trade ideas on every day, after spread, fees and delay, and show the result for each day, not just the average.</td><td><span class="status todo">to do</span></td></tr>
+</table></div>
+<p><strong>Day-1 questions this will answer:</strong></p>
+<ul class="tight">
+  <li>Does the burst usually go against the pre-release drift and undo it, as on day 1?</li>
+  <li>Does the follow-through usually stop at the day's high or low, and does price usually give the move back before 15:00?</li>
+  <li>Is ES's book always thin just before 14:50, and does how thin it is predict the size of the burst?</li>
+  <li>Does NQ's move stretch relative to ES's after the burst and then come back?</li>
+  <li>Are the whole-minute price steps during the fade a regular feature, or specific to this month-end day?</li>
+</ul>
+
 <footer>
   Day 1 is a month-end session and possibly an index-rebalance close, so it may not be typical.
   Exchange BBO and trade data, classified by a same-channel quote-matching rule. Research notes,
