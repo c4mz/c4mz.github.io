@@ -39,7 +39,7 @@
 
 <h1>The 14:50 CT imbalance release in ES and NQ futures</h1>
 <p class="meta">Research log · ES and NQ December 2026 futures (ESZ6, NQZ6) · all times US Central (CT) ·
-  data so far: 1 session (Mon 30 Nov 2026) · last updated 2026-12-01 (step 3)</p>
+  data so far: 1 session (Mon 30 Nov 2026) · last updated 2026-12-01 (step 4)</p>
 
 <div class="thesis">
   <p><strong>Question.</strong> At 14:50:00 CT the stock exchanges publish their closing-auction imbalances,
@@ -56,7 +56,7 @@
   <tr><td>1</td><td>Describe the event (day 1)</td><td><span class="status done">done</span></td></tr>
   <tr><td>2</td><td>Define "end of burst", the point where we would act</td><td><span class="status done">done</span></td></tr>
   <tr><td>3</td><td>Signals from earlier in the session (before 14:50)</td><td><span class="status done">done</span></td></tr>
-  <tr><td>4</td><td>Signals from the burst itself</td><td><span class="status todo">to do</span></td></tr>
+  <tr><td>4</td><td>Signals from the burst itself</td><td><span class="status done">done</span></td></tr>
   <tr><td>5</td><td>Trade ideas to test after the burst</td><td><span class="status todo">to do</span></td></tr>
   <tr><td>6</td><td>Realism checks: costs, delay, fills, size</td><td><span class="status todo">to do</span></td></tr>
   <tr><td>7</td><td>Repeat across many days</td><td><span class="status todo">to do</span></td></tr>
@@ -340,6 +340,70 @@ peaks reached the day's high (ES 4.25 pts above it, NQ 1.5 pts above it). That c
   <p><strong>Questions to test across many days:</strong> Does ES's book always thin before 14:50, and does how thin it
   gets predict the size of the burst? Does selling into 14:50 tend to come before an up-burst (and vice versa)? Do the
   burst and its follow-through tend to stop at the day's high or low?</p>
+</div>
+
+<h2>Step 4 · What the burst itself showed at the moment of entry</h2>
+<p>These are the numbers a trader could have had at the moment of entry. They are measured at each entry rule carried
+forward from step 2, using only data up to that entry; an automated test checks this. The table shows the main entry
+rule (<em>no sweeps for 500 ms</em>: ES at +1.51 s, NQ at +1.78 s) and +15 s. "With the burst" means upward on day 1.</p>
+
+<div class="table-wrap"><table>
+  <tr><th>At entry</th><th class="n">ES +1.5 s</th><th class="n">ES +15 s</th><th class="n">NQ +1.8 s</th><th class="n">NQ +15 s</th></tr>
+  <tr><td>Burst size, points (normal 1-minute moves)</td><td class="n">+9.25 (3.7)</td><td class="n">+11.0 (4.4)</td><td class="n">+46.25 (4.1)</td><td class="n">+65.0 (5.7)</td></tr>
+  <tr><td>With or against the drift before 14:50</td><td class="n">against</td><td class="n">against</td><td class="n">against</td><td class="n">against</td></tr>
+  <tr><td>Share of the 14:45–14:50 drop undone</td><td class="n">84%</td><td class="n">100%</td><td class="n">90%</td><td class="n">127%</td></tr>
+  <tr><td>Net buying, as a share of volume</td><td class="n">19%</td><td class="n">11%</td><td class="n">31%</td><td class="n">18%</td></tr>
+  <tr><td>Share of net buying that came from sweeps</td><td class="n">83%</td><td class="n">75%</td><td class="n">87%</td><td class="n">71%</td></tr>
+  <tr><td>Contracts traded ÷ size at the best bid/ask before 14:50</td><td class="n">243×</td><td class="n">498×</td><td class="n">489×</td><td class="n">1,159×</td></tr>
+  <tr><td>Trades that took out the whole best level (normal in brackets)</td><td class="n">50% (36%)</td><td class="n">48%</td><td class="n">80% (78%)</td><td class="n">81%</td></tr>
+  <tr><td>Size at best ask / best bid, vs normal</td><td class="n">0.22 / 0.23</td><td class="n">0.63 / 0.56</td><td class="n">0.94 / 0.93</td><td class="n">0.70 / 0.71</td></tr>
+  <tr><td>NQ % move ÷ ES % move (usual for the day: 1.32)</td><td class="n">1.31</td><td class="n">1.60</td><td class="n">1.32</td><td class="n">1.60</td></tr>
+  <tr><td>Distance below the session high</td><td class="n">6.5 pts</td><td class="n">4.75 pts</td><td class="n">64 pts</td><td class="n">45 pts</td></tr>
+</table></div>
+<ul class="tight">
+  <li><strong>The burst went against the drift and undid it.</strong> By the main entry it had reversed 84% (ES) and 90% (NQ)
+    of the 14:45–14:50 drop. By +15 s it had reversed all of it.</li>
+  <li><strong>Sweeps did the work, and most of it in the first 200 ms.</strong> Sweeps carried 83–87% of the net buying. In ES,
+    net buying in the first 200 ms (+594 contracts) was <em>more</em> than the total at entry (+490). So after 200 ms, slightly
+    more contracts were sold than bought while the price held.</li>
+  <li><strong>ES ate about 240× its pre-release best-price size</strong> by +1.5 s and crossed 41 price levels. The share of trades
+    that took out a whole level rose from 36% to 50%.</li>
+</ul>
+
+<h3>Did the book refill on the side that was hit?</h3>
+<figure>
+  <img src="charts/2026-11-30_refill.png" alt="Size at the best bid and ask relative to normal, from 10 s before to 30 s after 14:50" loading="lazy">
+  <figcaption>Contracts at the best ask (blue, the side the up-burst hit) and best bid (orange), averaged over the trailing second,
+  as a multiple of the 14:40–14:49 median. Dashed lines = when each entry rule fired.</figcaption>
+</figure>
+<p><strong>No.</strong> In ES both sides fell to about a quarter of normal at +1 s and then <strong>refilled together</strong>:
+half of normal by +6 s, about 60% by +15 s, still below normal at +30 s. The book did not lean either way at entry (imbalance
+−0.02 to +0.09). NQ's book holds 1–2 contracts at all times, so this tells us nothing there.</p>
+
+<h3>Did NQ over- or under-react compared with ES?</h3>
+<figure>
+  <img src="charts/2026-11-30_ratio.png" alt="NQ percent move divided by ES percent move after 14:50, against the usual ratio" loading="lazy">
+  <figcaption>NQ's % move since 14:50 divided by ES's, every 100 ms (log time scale). Dotted line = the day's usual ratio from
+  1-minute moves, 08:30–14:30.</figcaption>
+</figure>
+<p><strong>Not in the burst; yes in the follow-through.</strong> NQ moved 1.31–1.33× ES's % move up to +2 s, almost exactly
+the usual 1.32. After that NQ kept going harder, reaching <strong>1.72× at +30 s</strong>. The gap then closed: back to
+the usual ratio by <strong>+226 s</strong>, and 1.22 at +5 min. This is a relative-value idea for step 5.</p>
+
+<h3>Where did the move end, relative to levels known before 14:50?</h3>
+<figure>
+  <img src="charts/2026-11-30_levels.png" alt="Price after 14:50 against the session high, value area, most traded price and VWAP" loading="lazy">
+  <figcaption>1-second mid from 2 minutes before to 10 minutes after 14:50. Horizontal lines are levels from 08:30–14:50:
+  session high, top of the 70% value area, most traded price, and VWAP. Grey = settlement window.</figcaption>
+</figure>
+<p>At entry both contracts were near the top of the day's range (ES 0.90, NQ 0.82), with the session high from 12:19 just
+above. The follow-through <strong>went to the session high and stopped there</strong>. ES traded above it from +50 s to
++250 s, peaking 4.25 points over it. NQ touched it once, at its peak, and turned. The fade then fell through the
+earlier heavily traded levels. ES was back at VWAP by 15:00.</p>
+<div class="thesis">
+  <p><strong>Ideas for step 5:</strong> trade the NQ/ES ratio back toward normal once it stretches after the burst; treat the
+  session high or low as a target or turning point for the follow-through; check across days whether a burst that
+  fully undoes the pre-release drift behaves differently from one that doesn't.</p>
 </div>
 
 <footer>
