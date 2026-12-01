@@ -39,7 +39,7 @@
 
 <h1>The 14:50 CT imbalance release in ES and NQ futures</h1>
 <p class="meta">Research log · ES and NQ December 2026 futures (ESZ6, NQZ6) · all times US Central (CT) ·
-  data so far: 1 session (Mon 30 Nov 2026) · last updated 2026-12-01</p>
+  data so far: 1 session (Mon 30 Nov 2026) · last updated 2026-12-01 (step 2)</p>
 
 <div class="thesis">
   <p><strong>Question.</strong> At 14:50:00 CT the stock exchanges publish their closing-auction imbalances,
@@ -54,7 +54,7 @@
   <tr><th>Step</th><th>What</th><th>Status</th></tr>
   <tr><td>0</td><td>Data plumbing: loading, event windows, order book, signed flow, bars, results table</td><td><span class="status done">done</span></td></tr>
   <tr><td>1</td><td>Describe the event (day 1)</td><td><span class="status done">done</span></td></tr>
-  <tr><td>2</td><td>Define "end of burst", the point where we would act</td><td><span class="status todo">to do</span></td></tr>
+  <tr><td>2</td><td>Define "end of burst", the point where we would act</td><td><span class="status done">done</span></td></tr>
   <tr><td>3</td><td>Signals from earlier in the session (before 14:50)</td><td><span class="status todo">to do</span></td></tr>
   <tr><td>4</td><td>Signals from the burst itself</td><td><span class="status todo">to do</span></td></tr>
   <tr><td>5</td><td>Trade ideas to test after the burst</td><td><span class="status todo">to do</span></td></tr>
@@ -199,6 +199,96 @@ slice a big order over time:</p>
   <li>Do the whole-minute steps during the fade repeat on other days, or are they tied to month-end flow?</li>
   <li>Trading activity rises into the close anyway. A baseline from the same time of day is needed.</li>
 </ol>
+
+<h2>Step 2 · When is the burst over?</h2>
+<p>To trade after the burst we need a rule that says, as it happens, "the initial burst is over". That moment
+is our entry. Each rule below was run on day 1 using <strong>only data available up to the moment it fires</strong>.
+That is checked automatically: each rule is re-run with all later data removed and must give the same answer.</p>
+<ul class="tight">
+  <li><strong>Start of the burst</strong> = the first sweep after 14:50:00 (+5.38 ms in both contracts, both buys, so
+    the burst direction was up).</li>
+  <li><strong>"Normal"</strong> for these rules = 14:40:00–14:49:00. Normal ES: 15.3 trades per second, 1-tick spread,
+    22 contracts at the best bid/ask. Normal NQ: 11.8 trades per second, 3-tick spread, 2 contracts.</li>
+  <li><strong>Entry</strong> = the price you would pay to trade with the burst at that moment (the ask, since the burst was
+    up), in ticks above the last trade before 14:50.</li>
+</ul>
+<figure>
+  <img src="charts/2026-11-30_burst_end.png" alt="Fire time and entry price of each end-of-burst rule for ES and NQ, log time scale" loading="lazy">
+  <figcaption>Each marker is one rule: when it fired (log scale) and the entry price at that moment. Grey line =
+  the ask, the price you would pay to buy.</figcaption>
+</figure>
+
+<div class="table-wrap"><table>
+  <tr><th>Rule</th><th>Setting</th><th class="n">ES fires (s)</th><th class="n">ES entry (ticks)</th><th class="n">ES spread</th>
+      <th class="n">NQ fires (s)</th><th class="n">NQ entry (ticks)</th><th class="n">NQ spread</th></tr>
+  <tr><td>Fixed delay</td><td>+1 s</td><td class="n">1.00</td><td class="n">+39</td><td class="n">2</td><td class="n">1.00</td><td class="n">+191</td><td class="n">14</td></tr>
+  <tr><td></td><td>+5 s</td><td class="n">5.00</td><td class="n">+37</td><td class="n">1</td><td class="n">5.00</td><td class="n">+196</td><td class="n">5</td></tr>
+  <tr><td></td><td>+15 s</td><td class="n">15.00</td><td class="n">+44</td><td class="n">1</td><td class="n">15.00</td><td class="n">+262</td><td class="n">3</td></tr>
+  <tr><td></td><td>+30 s</td><td class="n">30.00</td><td class="n">+46</td><td class="n">2</td><td class="n">30.00</td><td class="n">+280</td><td class="n">4</td></tr>
+  <tr><td></td><td>+60 s</td><td class="n">60.00</td><td class="n">+62</td><td class="n">1</td><td class="n">60.00</td><td class="n">+362</td><td class="n">3</td></tr>
+  <tr><td>Trade rate (1-s window)</td><td>below 10× normal</td><td class="n">2.04</td><td class="n">+38</td><td class="n">1</td><td class="n">1.65</td><td class="n">+195</td><td class="n">7</td></tr>
+  <tr><td></td><td>below 5× normal</td><td class="n">3.94</td><td class="n">+40</td><td class="n">1</td><td class="n">5.68</td><td class="n">+232</td><td class="n">7</td></tr>
+  <tr><td></td><td>below 3× normal</td><td class="n">7.91</td><td class="n">+40</td><td class="n">1</td><td class="n">8.10</td><td class="n">+224</td><td class="n">4</td></tr>
+  <tr><td></td><td>below 2× normal</td><td class="n">13.77</td><td class="n">+41</td><td class="n">1</td><td class="n">8.59</td><td class="n">+235</td><td class="n">4</td></tr>
+  <tr><td>Spread at normal, held for</td><td>100 ms</td><td class="n">2.87</td><td class="n">+45</td><td class="n">1</td><td class="n">17.65</td><td class="n">+283</td><td class="n">3</td></tr>
+  <tr><td></td><td>250 ms</td><td class="n">12.36</td><td class="n">+45</td><td class="n">1</td><td class="n">50.52</td><td class="n">+362</td><td class="n">3</td></tr>
+  <tr><td></td><td>500 ms</td><td class="n">54.13</td><td class="n">+60</td><td class="n">1</td><td class="n">88.70</td><td class="n">+388</td><td class="n">3</td></tr>
+  <tr><td></td><td>1000 ms</td><td class="n">163.57</td><td class="n">+59</td><td class="n">1</td><td class="n" colspan="3" style="text-align:center">did not fire before 14:59:30</td></tr>
+  <tr><td></td><td>2000 ms</td><td class="n">178.59</td><td class="n">+58</td><td class="n">1</td><td class="n" colspan="3" style="text-align:center">did not fire before 14:59:30</td></tr>
+  <tr><td>Spread, smoothed</td><td>1-s average ≤ 1.5× normal</td><td class="n">1.27</td><td class="n">+31</td><td class="n">1</td><td class="n">9.24</td><td class="n">+237</td><td class="n">4</td></tr>
+  <tr><td></td><td>1-s average ≤ 1.25× normal</td><td class="n">2.01</td><td class="n">+37</td><td class="n">1</td><td class="n">11.14</td><td class="n">+258</td><td class="n">4</td></tr>
+  <tr><td></td><td>1-s average ≤ 1.1× normal</td><td class="n">3.45</td><td class="n">+43</td><td class="n">1</td><td class="n">17.40</td><td class="n">+279</td><td class="n">2</td></tr>
+  <tr><td>Best-price size refilled</td><td>≥ 25% of normal median</td><td class="n">5.51</td><td class="n">+41</td><td class="n">1</td><td class="n" colspan="3" style="text-align:center">n/a</td></tr>
+  <tr><td></td><td>≥ 50% of normal median</td><td class="n">23.46</td><td class="n">+57</td><td class="n">1</td><td class="n" colspan="3" style="text-align:center">n/a</td></tr>
+  <tr><td></td><td>≥ 75% of normal median</td><td class="n">46.31</td><td class="n">+59</td><td class="n">1</td><td class="n" colspan="3" style="text-align:center">n/a</td></tr>
+  <tr><td></td><td>≥ 100% of normal median</td><td class="n">115.72</td><td class="n">+73</td><td class="n">1</td><td class="n" colspan="3" style="text-align:center">n/a</td></tr>
+  <tr><td>No sweeps for</td><td>250 ms</td><td class="n">1.26</td><td class="n">+31</td><td class="n">1</td><td class="n">0.90</td><td class="n">+193</td><td class="n">14</td></tr>
+  <tr><td></td><td>500 ms</td><td class="n">1.51</td><td class="n">+37</td><td class="n">1</td><td class="n">1.78</td><td class="n">+193</td><td class="n">8</td></tr>
+  <tr><td></td><td>1000 ms</td><td class="n">3.56</td><td class="n">+44</td><td class="n">2</td><td class="n">3.08</td><td class="n">+211</td><td class="n">5</td></tr>
+  <tr><td></td><td>2000 ms</td><td class="n">6.58</td><td class="n">+47</td><td class="n">1</td><td class="n">35.31</td><td class="n">+305</td><td class="n">3</td></tr>
+  <tr><td></td><td>5000 ms</td><td class="n">42.58</td><td class="n">+52</td><td class="n">1</td><td class="n">189.86</td><td class="n">+301</td><td class="n">3</td></tr>
+  <tr><td>Pullback, watched from the start</td><td>2 s.d.</td><td class="n">0.05</td><td class="n">+23</td><td class="n">3</td><td class="n">0.01</td><td class="n">+26</td><td class="n">14</td></tr>
+  <tr><td></td><td>4 s.d.</td><td class="n">0.05</td><td class="n">+21</td><td class="n">3</td><td class="n">0.05</td><td class="n">+78</td><td class="n">44</td></tr>
+  <tr><td></td><td>8 s.d.</td><td class="n">0.21</td><td class="n">+34</td><td class="n">2</td><td class="n">0.35</td><td class="n">+146</td><td class="n">11</td></tr>
+  <tr><td>Pullback, watched from +1 s</td><td>2 s.d.</td><td class="n">1.02</td><td class="n">+37</td><td class="n">2</td><td class="n">1.02</td><td class="n">+189</td><td class="n">21</td></tr>
+  <tr><td></td><td>4 s.d.</td><td class="n">1.04</td><td class="n">+35</td><td class="n">2</td><td class="n">1.11</td><td class="n">+166</td><td class="n">12</td></tr>
+  <tr><td></td><td>8 s.d.</td><td class="n">1.16</td><td class="n">+30</td><td class="n">2</td><td class="n">1.16</td><td class="n">+148</td><td class="n">14</td></tr>
+</table></div>
+<p class="meta" style="margin:.4rem 0 0">Times are seconds after 14:50:00. Hold-based rules fire once the condition has
+lasted for the stated time, and only after it has first left normal. Trade-rate and smoothed-spread rules are checked
+every 10 ms. Pullback size: 1 s.d. = one normal 1-second move (ES 1.2 ticks, NQ 5.5 ticks). It is measured on the bid,
+because the mid jumps around when the book empties.</p>
+
+<h3>What day 1 shows</h3>
+<ul class="tight">
+  <li><strong>Most sensible rules land in the same window:</strong> between about 1 and 15 seconds after 14:50. In ES the
+    price was moving sideways then, so they all give a similar entry: +30 to +47 ticks, a spread of about 4 points
+    across 20 rule settings. In NQ the price kept climbing, so a later rule meant a worse price: +148 to +262 ticks.</li>
+  <li><strong>The rule matters less for ES than for NQ.</strong> For ES, which rule you pick changes the entry by a few
+    points. For NQ it changes the entry by tens of points.</li>
+  <li><strong>The spread rule as written does not work for ES.</strong> In normal trading, ES's 1-tick spread had been
+    unbroken for a full second only 8% of the time, and for 2 seconds 0.5%. So "spread normal for 1 s" fired at
+    14:52:43, almost 3 minutes late. The smoothed version (1-second average spread close to normal) fires at a
+    sensible 1.3–3.4 s in ES and 9–17 s in NQ.</li>
+  <li><strong>The size rule only works for ES.</strong> NQ's best bid/ask holds 1–2 contracts at all times, so
+    "size refilled" has nothing to measure.</li>
+  <li><strong>"First pullback" fires inside the burst.</strong> The burst has its own dips (ES gave back 16 ticks at
+    0.2–0.4 s), so a pullback rule watching from the start fires within 7–350 ms. Watching from +1 s, it fires almost
+    at once (1.0–1.2 s) because the market was choppy then. A pullback is not a good end-of-burst signal on its own.</li>
+  <li><strong>No sweeps for 0.5–1 s</strong> and <strong>trade rate below 3–10× normal</strong> both fire at 1.5–8 s in
+    both contracts. They follow the burst's own activity, so they adapt if a burst is longer or shorter. They are
+    the strongest general candidates so far.</li>
+</ul>
+<p><strong>What came next, for context only</strong> (a proper test is step 5): every rule that fired between 1 and 15 s
+was followed by a further rise over the next two minutes (ES +28 to +46 ticks, NQ +146 to +278). Rules that fired after
+45 s were followed by a fall (ES −5 to −12, NQ −55 to −122). By 14:59:30, every entry was well underwater
+(ES about −50 to −100 ticks).</p>
+<div class="thesis">
+  <p><strong>Carried forward to step 5</strong> (provisional, from one day): a fast rule, <em>no sweeps for 500 ms</em>
+  (ES 1.5 s, NQ 1.8 s); a medium rule, <em>trade rate below 3× normal</em> (ES 7.9 s, NQ 8.1 s); the
+  <em>smoothed spread at ≤ 1.25× normal</em> (ES 2.0 s, NQ 11.1 s); and fixed +5 s and +15 s as simple benchmarks.
+  Dropped: spread held for ≥ 500 ms, size for NQ, and pullback without a minimum wait.</p>
+</div>
 
 <footer>
   Day 1 is a month-end session and possibly an index-rebalance close, so it may not be typical.
