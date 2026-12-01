@@ -38,15 +38,17 @@
 </style>
 
 <h1>The 14:50 CT imbalance release in ES and NQ futures</h1>
-<p class="meta">Research log · ES and NQ December 2026 futures (ESZ6, NQZ6) · all times US Central (CT) ·
-  data so far: 1 session (Mon 30 Nov 2026) · last updated 2026-12-01 (step 6)</p>
+<p class="meta">Research log · ES and NQ futures · all times US Central (CT) ·
+  steps 1–6: one session (Mon 30 Nov 2026, official exchange data) · step 7: 347 ES and 655 NQ sessions, Mar 2024 – Dec 2026
+  (millisecond tick data) · last updated 2026-12-02 (step 7)</p>
 
 <div class="thesis">
   <p><strong>Question.</strong> At 14:50:00 CT the stock exchanges publish their closing-auction imbalances,
   and index futures jump within milliseconds. That first burst is out of reach for us. Is there a trade
   <em>after</em> it, using only what the futures market itself showed earlier the same session?</p>
-  <p><strong>Status.</strong> One day has been examined. One day is one event: everything below describes
-  what happened and suggests ideas to test. None of it is a pattern until it repeats across many days.</p>
+  <p><strong>Status.</strong> Steps 1–6 study one day in detail. Step 7 repeats the measurements over about 1,000 sessions.
+  The release reliably moves the market. After the first few seconds, though, no trade tested here beats its costs,
+  and the ideas suggested by day 1 do not hold up. Details in <a href="#step7">step 7</a>.</p>
 </div>
 
 <h2>Progress</h2>
@@ -59,7 +61,7 @@
   <tr><td>4</td><td>Signals from the burst itself</td><td><span class="status done">done</span></td></tr>
   <tr><td>5</td><td>Trade ideas to test after the burst</td><td><span class="status done">done</span></td></tr>
   <tr><td>6</td><td>Realism checks: costs, delay, fills, size</td><td><span class="status done">done</span></td></tr>
-  <tr><td>7</td><td>Repeat across many days</td><td><span class="status todo">to do</span></td></tr>
+  <tr><td>7</td><td>Repeat across many days</td><td><span class="status done">done</span></td></tr>
 </table></div>
 
 <h2>Step 0 · Data and method</h2>
@@ -518,32 +520,134 @@ little later. The delay test above approximates that.</p>
   days (step 7).</p>
 </div>
 
-<h2>Step 7 · Next: repeat across many days</h2>
-<p>Everything above comes from a single session. Step 7 runs the same measurements over many days, so that patterns can be
-told apart from one-off events. The code is built for this: each step runs one day at a time and adds its results to
-shared tables.</p>
-<div class="table-wrap"><table>
-  <tr><th>#</th><th>Planned</th><th>Status</th></tr>
-  <tr><td>7.1</td><td>Download about 14:30–15:10 CT for each day, plus 08:30–14:30 to keep the session measurements from step 3.</td><td><span class="status todo">to do</span></td></tr>
-  <tr><td>7.2</td><td>Tag each day by type: month-end, quarter-end, quarterly options expiry, index rebalance, Fed/CPI days, half-days.</td><td><span class="status todo">to do</span></td></tr>
-  <tr><td>7.3</td><td>Run steps 0–6 over every day and build one table of measurements and outcomes, one row per day and contract.</td><td><span class="status todo">to do</span></td></tr>
-  <tr><td>7.4</td><td>Basic statistics first: how often the burst continues or reverses at each horizon, how burst size relates to the follow-through, and how the pre-release setting relates to the outcome.</td><td><span class="status todo">to do</span></td></tr>
-  <tr><td>7.5</td><td>Compare day types, e.g. index-rebalance days against normal days.</td><td><span class="status todo">to do</span></td></tr>
-  <tr><td>7.6</td><td>Simple models only at first (sign rules, regressions on 1–3 measures), tested only on days that come after the ones they were built on.</td><td><span class="status todo">to do</span></td></tr>
-  <tr><td>7.7</td><td>Re-test the step-5 trade ideas on every day, after spread, fees and delay, and show the result for each day, not just the average.</td><td><span class="status todo">to do</span></td></tr>
-</table></div>
-<p><strong>Day-1 questions this will answer:</strong></p>
+<h2 id="step7">Step 7 · The same questions over 1,000 sessions</h2>
+<div class="thesis">
+  <p><strong>Short answer.</strong> The 14:50 release is a real event every day. But by five seconds in it is usually small,
+  and from there the price is about as likely to keep going as to reverse. A bigger burst does continue a little further
+  over the next two minutes. That edge is too small to pay the bid-ask spread in tests run only on later days. Every
+  day-1 idea that looked strong fails across many days: fading the extension, the full give-back, the minute-mark steps
+  and ES/NQ relative value.</p>
+</div>
+
+<h3>Data</h3>
 <ul class="tight">
-  <li>Does the burst usually go against the pre-release drift and undo it, as on day 1?</li>
-  <li>Does the follow-through usually stop at the day's high or low, and does price usually give the move back before 15:00?</li>
-  <li>Is ES's book always thin just before 14:50, and does how thin it is predict the size of the burst?</li>
-  <li>Does NQ's move stretch relative to ES's after the burst and then come back?</li>
-  <li>Are the whole-minute price steps during the fade a regular feature, or specific to this month-end day?</li>
+  <li><strong>ES:</strong> 347 sessions, Jul 2025 – 1 Dec 2026. <strong>NQ:</strong> 655 sessions, Mar 2024 – 1 Dec 2026
+    (NQ has no data for most of April 2025). Holidays and early closes are excluded: the release is not at 14:50 on those days.</li>
+  <li>This is a different, coarser source than day 1: trades with the bid and ask at each trade, timestamps to the
+    <strong>millisecond</strong>, and <strong>no order-book sizes</strong>. On 30 Nov 2026 it matches the official data on
+    volume, prices (within a tick) and buy/sell flow (correlation 0.998 per second). NQ trades can be stamped up to
+    0.1–0.75 s late in busy moments.</li>
+  <li>What changes as a result: sweeps can't be identified, so the entry is a fixed <strong>+5 s</strong> instead of
+    "no sweeps for 500 ms". The burst direction is set by the first 2-tick (ES) / 8-tick (NQ) move. Book-size measurements
+    (thinning, refill, size at the best price) can't be made. Results finer than about a second are not used.</li>
+  <li>Days are tagged as index rebalance (S&amp;P/Nasdaq quarterly, Russell, MSCI), month-end, Fed decision, CPI and monthly options
+    expiry. 540 of the 655 days are "normal".</li>
 </ul>
 
+<h3>1. Is 14:50 special? Yes, every day</h3>
+<figure>
+  <img src="charts/step7_special.png" alt="Median largest 5-second move and volume after 14:50 compared with other clock times, ES and NQ" loading="lazy">
+  <figcaption>Median day: the largest price move and the contracts traded in the first 5 seconds after each clock time.
+  14:50 is the release; the others are controls.</figcaption>
+</figure>
+<p>On the median day, the first 5 seconds after 14:50 carry <strong>3–4× the volume and about 3× the price move</strong> of the
+control times. 14:50 is the biggest of the seven on about two days in three. The typical burst is modest, though:
+<strong>ES 7 ticks, NQ 30 ticks at +5 s</strong>, about one 1-minute standard deviation. Day 1 was a 95th-percentile (ES) /
+99th-percentile (NQ) day. One surprise: <strong>14:55 is almost as active as 14:50</strong>. Day 1's largest fade step was at
+14:55:00 too. That deserves its own look.</p>
+
+<h3>2. After the first five seconds: a coin flip</h3>
+<figure>
+  <img src="charts/step7_paths.png" alt="Average price path after 14:50 in the burst direction, grouped by burst size, ES and NQ" loading="lazy">
+  <figcaption>Average path in the direction of the burst, in units of the day's 1-minute standard deviation, grouped by how far
+  the burst had gone at +5 s. Grey band = 14:59:30–15:00 settlement window.</figcaption>
+</figure>
+<div class="table-wrap"><table>
+  <tr><th>Move after the +5 s entry, in the burst direction</th><th class="n">+30 s</th><th class="n">+2 min</th><th class="n">+5 min</th><th class="n">14:59:30</th></tr>
+  <tr><td>ES: average ticks (share of days it kept going)</td><td class="n">−0.2 (47%)</td><td class="n">+0.2 (50%)</td><td class="n">+0.4 (50%)</td><td class="n">−1.0 (47%)</td></tr>
+  <tr><td>NQ: average ticks (share of days it kept going)</td><td class="n">+1.4 (51%)</td><td class="n">+5.2 (54%)</td><td class="n">+2.3 (52%)</td><td class="n">−0.7 (49%)</td></tr>
+</table></div>
+<p>On average nothing happens after +5 s. The sorting by size is mostly a sorting by what had already happened. Even after
+a burst of 2 standard deviations or more, price got all the way back to the 14:50 level before 15:00 on about
+<strong>half</strong> the days (49% ES, 54% NQ). After small bursts it nearly always did.</p>
+
+<h3>3. Does a bigger burst keep going?</h3>
+<figure>
+  <img src="charts/step7_size_vs_follow.png" alt="Follow-through after +5 s against burst size, in eighths of days, ES and NQ" loading="lazy">
+  <figcaption>Average move after +5 s against burst size, with 95% intervals. Each point is one eighth of the days.</figcaption>
+</figure>
+<p>A little. Over the next two minutes, each extra standard deviation of burst adds about 0.15–0.25 standard deviations of
+follow-through (t = 3.0 ES, 2.5 NQ). Of 16 measures known at entry, only one clears a strict multiple-testing bar:
+<strong>ES buying-minus-selling in the burst</strong> (rank correlation 0.20 with the move to +2 min). Nothing from earlier in the
+session predicts the follow-through: day return, position in the day's range, distance from VWAP, earlier flow, volatility.
+Day-1 patterns turn out to be ordinary: the burst goes against the 5-minute drift on exactly half the days.</p>
+
+<h3>4. Day types</h3>
+<p>Index-rebalance, month-end, Fed, CPI and options-expiry days have only 11–29 sessions each. None differs reliably from
+normal days. NQ rebalance days continued more to +2 min (25 days), but at a level that chance produces given how many
+splits were tried.</p>
+
+<h3>5. Simple models, tested only on later days</h3>
+<figure>
+  <img src="charts/step7_walkforward.png" alt="Out-of-sample cumulative profit of simple models for the +5 s to +2 min trade" loading="lazy">
+  <figcaption>Each model is refitted every 20 sessions on earlier days only, then traded on the next 20. One contract,
+  enter at +5 s, exit at +2 min, at market, after spread and $5 fees.</figcaption>
+</figure>
+<p>A size rule (trade only big bursts, with the threshold and direction picked on past days) and regressions on 1–3 measures
+end up slightly positive in places. None is reliably so: the best reach +$16 to +$30 a trade (exits at +2 min or 14:59:30), none
+with t above 1.2. Always-continue
+loses about the cost of trading in ES and breaks even in NQ. Always-fade loses in both.</p>
+
+<h3>6. The step-5 ideas on every day</h3>
+<figure>
+  <img src="charts/step7_ideas.png" alt="Cumulative net profit per contract of three step-5 trade ideas over all days, ES and NQ" loading="lazy">
+  <figcaption>Cumulative result per contract, after spread and $5 fees, one trade per day.</figcaption>
+</figure>
+<div class="table-wrap"><table>
+  <tr><th>Idea (main variant)</th><th class="n">ES $/day</th><th class="n">NQ $/day</th><th>Day 1 said (ES / NQ)</th></tr>
+  <tr><td>Continuation, +5 s → +2 min</td><td class="n">−16</td><td class="n">+6</td><td>+$445 / +$1,030</td></tr>
+  <tr><td>Continuation on bursts ≥ 2 s.d. (known at entry)</td><td class="n">+26</td><td class="n">+33</td><td></td></tr>
+  <tr><td>Fade when 60-s flow turns, exit 14:59:30</td><td class="n">+7</td><td class="n">+1</td><td>+$1,333 / +$2,620</td></tr>
+  <tr><td>Same fade, on bursts ≥ 2 s.d. only</td><td class="n">−21</td><td class="n">−47</td><td></td></tr>
+  <tr><td>Full give-back, short from +2 min</td><td class="n">−9</td><td class="n">−25</td><td>+$908 / +$2,040</td></tr>
+  <tr><td>Minute-mark steps (9 trades a day)</td><td class="n">−147</td><td class="n">−147</td><td>+$193 / +$465</td></tr>
+  <tr><td>Settlement window, follow 14:59:00–14:59:30</td><td class="n">−24</td><td class="n">−17</td><td>−$505 / −$280</td></tr>
+  <tr><td>ES/NQ relative value (pair)</td><td class="n" colspan="2">−37</td><td>+$26</td></tr>
+</table></div>
+<ul class="tight">
+  <li>Every idea that came from day 1 fails over many days. Day 1 was simply a big, clean event.</li>
+  <li>The minute-mark trades do no better than the same trades at :30. They lose the spread nine times a day.</li>
+  <li>Continuation on big bursts is the one idea that stays positive, but it is not distinguishable from luck. Across 30
+    combinations of entry rule and burst size the best has t = 2.8, which is about what 30 tries produce by chance.</li>
+  <li>A 250 ms delay on every fill changes these numbers by a few dollars.</li>
+  <li><strong>A look-ahead trap, caught.</strong> Filtering every trade on the burst size at +5 s made "enter at +1 s, exit
+    at +2 min" look strong on big-burst days (t = 3.2). That filter uses information from after a +1 s entry. Measured
+    properly, at the entry itself, it is +$18 a day with t = 0.6.</li>
+</ul>
+
+<h3>Day-1 questions, answered</h3>
+<ul class="tight">
+  <li><strong>Does the burst usually go against the pre-release drift?</strong> No: half the time.</li>
+  <li><strong>Does price usually give the move back before 15:00?</strong> After small bursts, nearly always. After big ones, about half
+    the time, typically 3 minutes in. Not a tradeable fade.</li>
+  <li><strong>Is ES's book always thin before 14:50?</strong> Not answerable with this data, which has no book sizes.</li>
+  <li><strong>Does NQ stretch against ES and then come back?</strong> When NQ moves more than usual it tends to keep going, not come
+    back. The relative-value trade loses $37 a day after costs.</li>
+  <li><strong>Are whole-minute steps regular?</strong> No. Whole minutes look like half minutes.</li>
+</ul>
+<div class="thesis">
+  <p><strong>Where this leaves the question.</strong> With market orders and one contract, there is no reliable trade after the
+  14:50 burst in this data. What is left to try:</p>
+  <ul class="tight">
+    <li>Big-burst continuation with passive entries that save the spread. This needs order-book sizes to model the fills.</li>
+    <li>Book thinning before 14:50 as a predictor. This also needs sizes.</li>
+    <li>The 14:55 activity spike.</li>
+  </ul>
+</div>
+
 <footer>
-  Day 1 is a month-end session and possibly an index-rebalance close, so it may not be typical.
-  Exchange BBO and trade data, classified by a same-channel quote-matching rule. Research notes,
-  not trading advice. Later steps will be added to this page as they are completed.
+  Steps 1–6: day 1 is a month-end session and possibly an index-rebalance close; exchange trade and best-bid/ask data, classified
+  by a same-channel quote-matching rule. Step 7: millisecond trade data with the bid and ask at each trade, prices adjusted
+  across contract rolls, no order-book sizes. Fees are an assumption ($5 per contract per round trip). Research notes, not trading advice.
 </footer>
 </html>
