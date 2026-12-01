@@ -39,7 +39,7 @@
 
 <h1>The 14:50 CT imbalance release in ES and NQ futures</h1>
 <p class="meta">Research log · ES and NQ December 2026 futures (ESZ6, NQZ6) · all times US Central (CT) ·
-  data so far: 1 session (Mon 30 Nov 2026) · last updated 2026-12-01 (step 2)</p>
+  data so far: 1 session (Mon 30 Nov 2026) · last updated 2026-12-01 (step 3)</p>
 
 <div class="thesis">
   <p><strong>Question.</strong> At 14:50:00 CT the stock exchanges publish their closing-auction imbalances,
@@ -55,7 +55,7 @@
   <tr><td>0</td><td>Data plumbing: loading, event windows, order book, signed flow, bars, results table</td><td><span class="status done">done</span></td></tr>
   <tr><td>1</td><td>Describe the event (day 1)</td><td><span class="status done">done</span></td></tr>
   <tr><td>2</td><td>Define "end of burst", the point where we would act</td><td><span class="status done">done</span></td></tr>
-  <tr><td>3</td><td>Signals from earlier in the session (before 14:50)</td><td><span class="status todo">to do</span></td></tr>
+  <tr><td>3</td><td>Signals from earlier in the session (before 14:50)</td><td><span class="status done">done</span></td></tr>
   <tr><td>4</td><td>Signals from the burst itself</td><td><span class="status todo">to do</span></td></tr>
   <tr><td>5</td><td>Trade ideas to test after the burst</td><td><span class="status todo">to do</span></td></tr>
   <tr><td>6</td><td>Realism checks: costs, delay, fills, size</td><td><span class="status todo">to do</span></td></tr>
@@ -288,6 +288,58 @@ was followed by a further rise over the next two minutes (ES +28 to +46 ticks, N
   (ES 1.5 s, NQ 1.8 s); a medium rule, <em>trade rate below 3× normal</em> (ES 7.9 s, NQ 8.1 s); the
   <em>smoothed spread at ≤ 1.25× normal</em> (ES 2.0 s, NQ 11.1 s); and fixed +5 s and +15 s as simple benchmarks.
   Dropped: spread held for ≥ 500 ms, size for NQ, and pullback without a minimum wait.</p>
+</div>
+
+<h2>Step 3 · What the session looked like before 14:50</h2>
+<p>Everything in this section was known <strong>before</strong> 14:50:00. The session data is loaded so that it stops at
+14:50:00, so nothing from after the release can creep in. With only one day there is no history to compare against.
+Where it matters, 14:50 is ranked against the rest of the same day: the last 10 seconds before each of the day's
+371 whole minutes, or each of its 38 ten-minute windows.</p>
+<figure>
+  <img src="charts/2026-11-30_session.png" alt="ES and NQ from 08:30 to 14:50 with VWAP, value area, volume at price and cumulative signed contracts" loading="lazy">
+  <figcaption>08:30–14:50. Blue = 1-minute mid; orange = session VWAP (volume-weighted average price); grey band = the price
+  range holding 70% of the day's volume; dashed = the most traded price. Right: volume at each price, with the 14:50
+  price as a black line. The red dotted lines are levels reached <em>after</em> 14:50, shown for comparison only.
+  Bottom: buyer-initiated minus seller-initiated contracts, summed from 08:30.</figcaption>
+</figure>
+
+<div class="table-wrap"><table>
+  <tr><th>Before 14:50</th><th>ES</th><th>NQ</th></tr>
+  <tr><td>Day so far (08:30 → 14:50)</td><td>+0.24% (7346.00 → 7363.75)</td><td>+0.49% (26996.25 → 27128.00)</td></tr>
+  <tr><td>Position in the day's range (0 = low, 1 = high)</td><td>0.76</td><td>0.68</td></tr>
+  <tr><td>Distance above session VWAP</td><td>+12 pts (3.8 normal 1-minute moves)</td><td>+67 pts (4.1 normal 1-minute moves)</td></tr>
+  <tr><td>Net buying minus selling, share of volume: day / last hour / last 10 min</td><td>−0.4% / −3.5% / −5.5%</td><td>−0.8% / −4.1% / <strong>−7.0%</strong> (most selling of any 10 min that day)</td></tr>
+  <tr><td>Move 14:40 → 14:50</td><td>−3.0 pts</td><td>−11 pts</td></tr>
+  <tr><td>Move 14:45 → 14:50</td><td><strong>−11 pts</strong> (1.6× a normal 5-min move)</td><td><strong>−51 pts</strong> (1.4×)</td></tr>
+  <tr><td>Volatility 14:30–14:50 vs 10:30–14:30 (1-second / 1-minute moves)</td><td>0.94× / 1.06× (normal)</td><td>0.87× / 0.98× (normal)</td></tr>
+  <tr><td>Big trades in the last 10 min (top 1% by size: ES ≥ 17, NQ ≥ 4 contracts)</td><td><strong>391, the most of any 10 min that day</strong> (4.3× the median); 64% sells</td><td>244 (1.5× the median); 55% sells</td></tr>
+  <tr><td>14:50 price vs the day's volume profile</td><td>Inside the 70% value area, near heavily traded prices</td><td>Just above the value area</td></tr>
+  <tr><td>ES vs NQ going in</td><td colspan="2">Same direction over every window. NQ's % move ÷ ES's: 1.26 over the last 5 min, against the day's usual 1.32 (correlation of 1-minute moves 0.94).</td></tr>
+</table></div>
+
+<h3>Was the order book thinning into 14:50?</h3>
+<figure>
+  <img src="charts/2026-11-30_book_before.png" alt="Size at best bid and ask into 14:50, and its ranking against every whole minute of the day" loading="lazy">
+  <figcaption>Left: contracts at the best bid/ask in 10-second steps over the last 10 minutes, against the 14:30–14:49 level.
+  Right: for every whole minute of the day, the size in its last 10 seconds divided by the size in the 4 minutes before that.
+  Red = 14:50.</figcaption>
+</figure>
+<ul class="tight">
+  <li><strong>ES: yes, unusually so.</strong> In the last 10 seconds the best bid/ask held 17 contracts against 24 normally
+    (0.70×). Of 371 whole minutes that day, only 08:41 (just after the open) was thinner, and 14:50 was the thinnest of
+    the 38 ten-minute marks. The spread did not widen. Trading was 50% busier than normal while quoting was slightly slower.</li>
+  <li><strong>NQ: not by size</strong> (0.96×, a typical minute). Its spread was a little wider than usual (1.10×, 92nd percentile).</li>
+</ul>
+
+<h3>The setting, in short</h3>
+<p>The release landed on an up day, in the upper part of the range and well above VWAP. It came after <strong>five
+minutes of falling prices with sellers in control</strong> in both contracts, and with <strong>ES's book unusually thin in
+the final seconds</strong>. The burst then went <strong>up</strong>, against the pre-release flow. Afterwards, both 14:52
+peaks reached the day's high (ES 4.25 pts above it, NQ 1.5 pts above it). That could not be known at 14:50 and belongs to step 4.</p>
+<div class="thesis">
+  <p><strong>Questions to test across many days:</strong> Does ES's book always thin before 14:50, and does how thin it
+  gets predict the size of the burst? Does selling into 14:50 tend to come before an up-burst (and vice versa)? Do the
+  burst and its follow-through tend to stop at the day's high or low?</p>
 </div>
 
 <footer>
