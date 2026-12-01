@@ -39,7 +39,7 @@
 
 <h1>The 14:50 CT imbalance release in ES and NQ futures</h1>
 <p class="meta">Research log · ES and NQ December 2026 futures (ESZ6, NQZ6) · all times US Central (CT) ·
-  data so far: 1 session (Mon 30 Nov 2026) · last updated 2026-12-01 (step 4)</p>
+  data so far: 1 session (Mon 30 Nov 2026) · last updated 2026-12-01 (step 5)</p>
 
 <div class="thesis">
   <p><strong>Question.</strong> At 14:50:00 CT the stock exchanges publish their closing-auction imbalances,
@@ -57,7 +57,7 @@
   <tr><td>2</td><td>Define "end of burst", the point where we would act</td><td><span class="status done">done</span></td></tr>
   <tr><td>3</td><td>Signals from earlier in the session (before 14:50)</td><td><span class="status done">done</span></td></tr>
   <tr><td>4</td><td>Signals from the burst itself</td><td><span class="status done">done</span></td></tr>
-  <tr><td>5</td><td>Trade ideas to test after the burst</td><td><span class="status todo">to do</span></td></tr>
+  <tr><td>5</td><td>Trade ideas to test after the burst</td><td><span class="status done">done</span></td></tr>
   <tr><td>6</td><td>Realism checks: costs, delay, fills, size</td><td><span class="status todo">to do</span></td></tr>
   <tr><td>7</td><td>Repeat across many days</td><td><span class="status todo">to do</span></td></tr>
 </table></div>
@@ -405,6 +405,58 @@ earlier heavily traded levels. ES was back at VWAP by 15:00.</p>
   session high or low as a target or turning point for the follow-through; check across days whether a burst that
   fully undoes the pre-release drift behaves differently from one that doesn't.</p>
 </div>
+
+<h2>Step 5 · Trade ideas, run on day 1</h2>
+<div class="warn"><p style="margin:0"><strong>One day, one path.</strong> This checks that each idea makes sense and can be
+measured, not that it works. Three ideas (fade, ES/NQ relative value, minute marks) were <em>suggested by this same
+day</em>, so their results are in-sample and close to meaningless as evidence.</p></div>
+<p>How trades are simulated: market orders at the best price (buy at the ask, sell at the bid, so the spread is paid in and
+out), 1 contract, no fees, no delay. Every entry and exit decision uses only data up to that moment, and tests check this.
+For each trade we record the result and the worst and best open P&amp;L along the way, which shows where a stop would
+have had to sit. ES is $50 per point, NQ $20 per point.</p>
+
+<div class="table-wrap"><table>
+  <tr><th>Idea</th><th>Exit</th><th class="n">ES, points</th><th class="n">NQ, points</th><th>Worst open loss (ES / NQ, points)</th></tr>
+  <tr><td><strong>Continuation</strong>: buy with the burst at one of six entry rules (+1 to +15 s)</td><td>14:52:00</td><td class="n">+7.25 to +9.0</td><td class="n">+36 to +54</td><td>≤ 3 / ≤ 15.5</td></tr>
+  <tr><td></td><td>14:55:00</td><td class="n">+1.5 to +3.25</td><td class="n">−8 to +9.5</td><td></td></tr>
+  <tr><td></td><td>14:59:30</td><td class="n">−16.75 to −18.75</td><td class="n">−81 to −99</td><td>−22 / −115</td></tr>
+  <tr><td><strong>Buy the first pullback</strong> after the burst</td><td>14:52:00</td><td class="n">+9.0 to +9.25</td><td class="n">+49 to +56.5</td><td>≤ 1 / ≤ 7</td></tr>
+  <tr><td><strong>Fade the extension</strong>: sell once highs stop or flow turns (in-sample)</td><td>14:59:30</td><td class="n">+21.75 to +26.75</td><td class="n">+102 to +132</td><td>≤ 5 / ≤ 18</td></tr>
+  <tr><td></td><td>15:00:00</td><td class="n">+31.5 to +36.5</td><td class="n">+112 to +142</td><td></td></tr>
+  <tr><td><strong>Full give-back</strong>: sell at 14:52/14:53/14:55, target the 14:50 price</td><td>target hit at 14:57:55</td><td class="n">+12.5 to +18.25</td><td class="n">+57 to +102</td><td>≤ 4 / ≤ 18</td></tr>
+  <tr><td><strong>Settlement</strong>: follow the 14:59:00–14:59:30 move</td><td>15:00:00</td><td class="n">−10.0</td><td class="n">−10.75</td><td>−13 / −19</td></tr>
+  <tr><td><strong>Settlement</strong>: fade the 14:59:30–15:00 drop</td><td>15:01 / 15:02</td><td class="n">+2.5 / +2.75</td><td class="n">−26 / −44</td><td>−11 / −62.5</td></tr>
+  <tr><td><strong>ES/NQ relative value</strong>: short NQ, buy 1.95 ES when the ratio stretches (in-sample)</td><td>ratio back to normal</td><td class="n" colspan="2">−$13 (15% trigger) / +$62 (25% trigger) per NQ</td><td>−$267 / −$155</td></tr>
+</table></div>
+
+<figure>
+  <img src="charts/2026-11-30_trade_map.png" alt="Final result and worst-to-best open P&L for each trade idea, ES and NQ" loading="lazy">
+  <figcaption>Each row is one trade. Dot = final result in points; grey bar = from the worst to the best open P&amp;L while the trade
+  was on. Full results for all 90 single-contract trades are in the project's <code>trades.csv</code>.</figcaption>
+</figure>
+<figure>
+  <img src="charts/2026-11-30_trades_on_path.png" alt="Entries and exits of the continuation, fade and give-back trades on the day-1 price path" loading="lazy">
+  <figcaption>One version of three ideas on the actual path: buy at the end of the burst and sell at 14:52; sell when 60-second flow turns
+  and buy back at 15:00; sell at 14:52 and buy back at the 14:50 price.</figcaption>
+</figure>
+
+<h3>What day 1 says</h3>
+<ul class="tight">
+  <li><strong>Continuation worked for about two minutes, then failed.</strong> Every reasonable entry from +1 to +15 s made +7 to +9
+    ES points by 14:52. The worst open loss was small (at most 3 points after +1.5 s). Holding to 14:59:30 lost about 17 points.
+    The exit is the whole trade.</li>
+  <li><strong>Waiting for a pullback did not give a better price.</strong> The dips came within 2–5 seconds and the move carried on.</li>
+  <li><strong>Price gave the whole move back.</strong> Both contracts were back at their 14:50 price at 14:57:55, two minutes before the
+    settlement window. The "sell once 60-second flow turns" trigger shorted ES within 0.75 points of the top, but that
+    rule was designed after seeing this day.</li>
+  <li><strong>The settlement window was violent but evenly two-sided.</strong> In the final 10 seconds ES traded 62,766 contracts and
+    fell 33 ticks, yet 49.7% of that volume was buyer-initiated (NQ: 49.6%, −106 ticks). Following the move into it lost money in both.</li>
+  <li><strong>ES/NQ relative value:</strong> the ratio did revert, but paying the spread on two legs ate the gain.</li>
+  <li><strong>Lead-lag:</strong> ES tends to move about 1 millisecond before NQ, the same before and after the burst. That is far too
+    fast for us, and may partly be a data-timestamp effect.</li>
+  <li><strong>Minute marks:</strong> selling 1 second before each whole minute and buying back 2 seconds after made +24 ES ticks over
+    9 trades (+1 at the :30 comparison). Other timings did not beat the comparison. Fragile, and needs many days.</li>
+</ul>
 
 <footer>
   Day 1 is a month-end session and possibly an index-rebalance close, so it may not be typical.
