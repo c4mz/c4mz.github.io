@@ -39,7 +39,7 @@
 
 <h1>The 14:50 CT imbalance release in ES and NQ futures</h1>
 <p class="meta">Research log · ES and NQ December 2026 futures (ESZ6, NQZ6) · all times US Central (CT) ·
-  data so far: 1 session (Mon 30 Nov 2026) · last updated 2026-12-01 (step 5)</p>
+  data so far: 1 session (Mon 30 Nov 2026) · last updated 2026-12-01 (step 6)</p>
 
 <div class="thesis">
   <p><strong>Question.</strong> At 14:50:00 CT the stock exchanges publish their closing-auction imbalances,
@@ -58,7 +58,7 @@
   <tr><td>3</td><td>Signals from earlier in the session (before 14:50)</td><td><span class="status done">done</span></td></tr>
   <tr><td>4</td><td>Signals from the burst itself</td><td><span class="status done">done</span></td></tr>
   <tr><td>5</td><td>Trade ideas to test after the burst</td><td><span class="status done">done</span></td></tr>
-  <tr><td>6</td><td>Realism checks: costs, delay, fills, size</td><td><span class="status todo">to do</span></td></tr>
+  <tr><td>6</td><td>Realism checks: costs, delay, fills, size</td><td><span class="status done">done</span></td></tr>
   <tr><td>7</td><td>Repeat across many days</td><td><span class="status todo">to do</span></td></tr>
 </table></div>
 
@@ -457,6 +457,66 @@ have had to sit. ES is $50 per point, NQ $20 per point.</p>
   <li><strong>Minute marks:</strong> selling 1 second before each whole minute and buying back 2 seconds after made +24 ES ticks over
     9 trades (+1 at the :30 comparison). Other timings did not beat the comparison. Fragile, and needs many days.</li>
 </ul>
+
+<h2>Step 6 · Would the day-1 trades survive real execution?</h2>
+<p>The step-5 trades assumed instant fills at the best price with no fees. Here each assumption is relaxed in turn.
+Fees are taken as $5 per contract per round trip; that is an assumption, not a quote.</p>
+
+<h3>1. The spread actually paid</h3>
+<figure>
+  <img src="charts/2026-11-30_entry_spread.png" alt="Bid-ask spread after 14:50 with the spread paid at each entry rule" loading="lazy">
+  <figcaption>Bid-ask spread in 100 ms steps after 14:50 (log time scale). Orange = the spread paid at each step-2 entry rule.
+  Dotted = the normal spread at 14:40–14:49.</figcaption>
+</figure>
+<p><strong>ES</strong> was back to its usual 1-tick spread by +1.5 s. <strong>NQ</strong> was not: entering in the first two seconds
+cost 8–14 ticks of spread ($40–70), and it only got close to its usual 2–3 ticks from about +15 s. Across all ideas the
+average round trip paid about 1 tick in ES and 2–5 ticks in NQ. On this day that is small next to the moves, but it would
+matter on a quiet day.</p>
+
+<h3>2. A delay between the signal and the fill</h3>
+<figure>
+  <img src="charts/2026-11-30_latency.png" alt="Median change in trade result as the entry is delayed by 50 to 500 ms" loading="lazy">
+  <figcaption>Median change in each idea's result (ticks) when the entry fills 50–500 ms after the signal, the exit unchanged.</figcaption>
+</figure>
+<ul class="tight">
+  <li><strong>Entries triggered by a rule after the burst barely suffer.</strong> ES continuation lost a median of 1 tick even at
+    500 ms. NQ sometimes did better by waiting, because its very wide early spread was narrowing.</li>
+  <li><strong>Orders timed to fire exactly on a whole minute are the most sensitive.</strong> These are the give-back entries at
+    14:52:00 and the settlement trades at 14:59:30 and 15:00:00. Prices jump at :00 (see step 1), so 50 ms moved the NQ
+    give-back entry by 27 ticks. The sign is luck. Scheduled orders should not fire exactly on :00.</li>
+  <li><strong>Exiting at market after a target is hit</strong> lost 3–7 ES ticks with delay, because price bounced off the target.
+    A resting limit order at the target does better (below).</li>
+</ul>
+
+<h3>3. Would limit orders actually have filled?</h3>
+<p>Three fill rules. <em>Touch</em>: a trade printed at our price (optimistic). <em>Queue</em>: enough contracts traded at our price
+to clear the orders shown ahead of us. <em>Through</em>: a trade printed beyond our price (a certain fill).</p>
+<div class="table-wrap"><table>
+  <tr><th>Limit order</th><th>ES</th><th>NQ</th></tr>
+  <tr><td>Join the bid at the end of the burst, instead of buying at the ask</td><td>Filled in 0.29 s (7 contracts ahead); saves 1 tick</td><td>Filled in 15 ms; saves about 8 ticks</td></tr>
+  <tr><td>Resting buy a little below the market, waiting for a pullback</td><td><strong>Touched at +3.07 s but never filled</strong> (13 contracts ahead, never traded through)</td><td>Filled at 0.18 s (11 ticks below)</td></tr>
+  <tr><td>Join the offer when 60-second flow turns (the fade)</td><td>Filled in 0.1 s</td><td><strong>Not filled</strong>: price fell away immediately</td></tr>
+  <tr><td>Buy back at the 14:50 price (the give-back target)</td><td>Filled at 14:57:54.8 (1 contract ahead)</td><td>Filled at 14:57:55.4 (traded through)</td></tr>
+</table></div>
+<p>Joining the bid worked. A resting pullback order can be touched without filling, so a simulation that counts a touch as a
+fill would have booked a 10-point ES trade that probably never happened. Profit targets work well as resting limits.</p>
+
+<h3>4. Was there enough size?</h3>
+<p>Right after the burst, ES showed only <strong>4–15 contracts</strong> at the ask when the continuation entries fired. A 1-lot always fit.
+A 5-lot fit at the best price for 87% of entries, and for every exit. NQ often showed a single contract, so even a 2-lot
+had to take a worse price on 44% of entries and 64% of exits. The data has no depth beyond the best price, so the
+true extra cost is unknown; it is at least 1 tick for each contract that doesn't fit.</p>
+
+<h3>5. No look-ahead</h3>
+<p>Every signal in steps 2–5 is checked by an automated test that re-runs it on data cut off just after its decision. As a
+final audit, all 90 step-5 trade entries were rebuilt from data cut 1 nanosecond after each decision: <strong>90 of 90
+were identical</strong>. One caveat remains: the timestamps are the exchange's, and a real system sees every update a
+little later. The delay test above approximates that.</p>
+<div class="thesis">
+  <p><strong>Bottom line for day 1:</strong> the results survive realistic costs and delays in ES. NQ is expensive to trade in the
+  first two seconds and only really a 1-lot market. Limit orders need care. None of this shows the ideas work; that needs many
+  days (step 7).</p>
+</div>
 
 <footer>
   Day 1 is a month-end session and possibly an index-rebalance close, so it may not be typical.
